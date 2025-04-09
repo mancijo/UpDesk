@@ -1,13 +1,13 @@
 # UpDesk
 
 ## Equipe do Projeto
-- **PO**: [Jonatas Santos](https://github.com/JonatasSantos42)
-- **Scrum Master**: [Andrei Mancijo](https://github.com/mancijo)
+- **PO**: Jonatas Santos  
+- **Scrum Master**: Andrei Mancijo  
 - **Dev Team**:
-  - [Mariozan Damasceno Lacerda Júnior](https://github.com/MariozanJr)
-  - [Mateus Teodoro](https://github.com/MateusTeod)
-  - [Kaique Batista da Silva](https://github.com/Kaiq-commits)
-  - [Filipe Vitor dos Santos](https://github.com/flp07)
+  - Filipe Vitor dos Santos
+  - Mateus Teodoro da Silva  
+  - Kaique Batista da Silva  
+  - Mariozan Damasceno Lacerda Júnior  
 
 ## Sobre o Projeto
 **UpDesk** é um projeto acadêmico focado no desenvolvimento de um sistema de abertura de chamados com suporte de **inteligência artificial**.
@@ -15,9 +15,8 @@
 ---
 
 ## Planejamento
-- **Backlog do Produto**: [Backlog do UpDesk](https://github.com/mancijo/UpDesk/blob/main/planning/Backlog%20UpDesk.md)  
-- **Planejamento da Sprint**: [Sprint Planning](https://github.com/mancijo/UpDesk/blob/main/planning/sprintPlanning.md)
-- **Backlog de Sprints**: [Sprint Backlog](https://github.com/mancijo/UpDesk/blob/main/planning/sprintBacklog.md)
+- **Backlog do Produto**: [Backlog do UpDesk](https://github.com/mancijo/serviceDesk/blob/useCase/planning/Backlog%20UpDesk.md)  
+- **Planejamento da Sprint**: [Sprint Planning](https://github.com/mancijo/serviceDesk/blob/useCase/planning/sprintPlanning.md)
 
 ---
 
