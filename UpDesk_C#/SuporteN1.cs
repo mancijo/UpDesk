@@ -8,8 +8,9 @@ namespace UpDesk
 {
     class SuporteN1 : Usuario
     {
-        public SuporteN1(string login, string senha) : base(login, senha)
-        {
-        }
+        public SuporteN1(int id, string nome, string email, string senha)
+            : base(id, nome, email, senha) { }
+
+        public override string TipoUsuario => "Suporte N1";
     }
 }
