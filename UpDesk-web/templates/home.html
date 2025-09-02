@@ -4,12 +4,30 @@
 <head>
   <meta charset="UTF-8">
   <title>Dashboard Supervisor - UpDesk</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}" />
+  <link rel="stylesheet" href="../static/css/home.css"/>
 </head>
 
 <body>
-  <div class="w-full h-full blur-sm"></div>
-  {% include 'navbar.html' %}
+
+  <nav class="navbar">
+    <div class="logo">UpDesk</div>
+
+    <div class="nav-links">
+      <a href="/">Home</a>
+      <a href="/chamado">Chamados</a>
+      <a href="/ger-usuarios">Usuários</a>
+      <a href="/triagem">Triagem</a>
+    </div>
+
+    <div class="user-menu">
+      <button class="user-btn" id="userBtn" aria-haspopup="true" aria-expanded="false">{{ nome_usuario }}</button>
+      <div class="dropdown" id="userDropdown">
+        <a href="/perfil">Meu Perfil</a>
+        <a href="/meus-chamados">Meus Chamados</a>
+        <a href="/logout">Sair</a>
+      </div>
+    </div>
+  </nav> <!-- Dropdown do usuário -->
 
   <div class="dashboard">
     <h2>Olá, Bem-vindo, {{ nome_usuario }}!</h2>
@@ -17,19 +35,22 @@
     <div class="cards">
       <div class="card">
         <h4>Chamados Abertos</h4>
-        <span>{{ chamados_abertos }}</span>
+          {% for chamados in chamado %}
+            <span>{{ chamados|length }}</span>
+          {% endfor %} 
+        
       </div>
       <div class="card">
         <h4>Chamados em Triagem</h4>
-        <span>{{ chamados_em_triagem }}</span>
+        <span>15</span>
       </div>
       <div class="card">
         <h4>Chamados com Solução IA</h4>
-        <span>{{ chamados_solucao_ia }}</span>
+        <span>15</span>
       </div>
       <div class="card">
         <h4>Chamados Finalizados</h4>
-        <span>{{ chamados_finalizados }}</span>
+        <span>15</span>
       </div>
     </div>
 
@@ -45,7 +66,25 @@
     </footer>
   </div>
 
-  <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+  <script>
+    // Toggle dropdown do usuário
+    const userBtn = document.getElementById('userBtn');
+    const userDropdown = document.getElementById('userDropdown');
+
+    userBtn.addEventListener('click', () => {
+      const isExpanded = userBtn.getAttribute('aria-expanded') === 'true';
+      userDropdown.style.display = isExpanded ? 'none' : 'flex';
+      userBtn.setAttribute('aria-expanded', !isExpanded);
+    });
+
+    // Fechar dropdown clicando fora
+    document.addEventListener('click', (e) => {
+      if (!userBtn.contains(e.target) && !userDropdown.contains(e.target)) {
+        userDropdown.style.display = 'none';
+        userBtn.setAttribute('aria-expanded', false);
+      }
+    });
+  </script>
 
 </body>
 
