@@ -64,7 +64,7 @@ app.config['SQLALCHEMY_DATABASE_URI'] = "mssql+pyodbc:///?odbc_connect=%s" % par
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 
-# Rotas
+# Definição das Rotas
 @app.route('/')
 def index():
     return render_template('login.html')
@@ -106,18 +106,22 @@ def home():
     if 'usuario_nome' not in session:
         return redirect(url_for('index'))
 
-    nome_usuario = session.get('usuario_nome')
-    chamados_abertos = Chamado.query.filter_by(status_Chamado='Aberto').count()
-    chamados_em_triagem = Chamado.query.filter_by(status_Chamado='Em Atendimento').count()
-    chamados_solucao_ia = Chamado.query.filter_by(status_Chamado='Resolvido').count() # NOTE: Assuming 'Resolvido' maps to 'Solução IA'
-    chamados_finalizados = Chamado.query.filter_by(status_Chamado='Resolvido').count() # NOTE: Assuming 'Resolvido' maps to 'Finalizados'
-
-    return render_template('home.html', 
-                           nome_usuario=nome_usuario, 
-                           chamados_abertos=chamados_abertos,
-                           chamados_em_triagem=chamados_em_triagem,
-                           chamados_solucao_ia=chamados_solucao_ia,
-                           chamados_finalizados=chamados_finalizados)
+    current_user = {
+        'name': session.get('usuario_nome')
+    }
+    
+    ticket_stats = {
+        'open': Chamado.query.filter_by(status_Chamado='Aberto').count(),
+        'in_triage': Chamado.query.filter_by(status_Chamado='Em Atendimento').count(),
+        'ai_solution': Chamado.query.filter_by(status_Chamado='Resolvido').count(),
+        'finished': Chamado.query.filter_by(status_Chamado='Resolvido').count()
+    }
+    
+    return render_template(
+        'home.html', 
+        user=current_user, 
+        stats=ticket_stats
+    )
 
 @app.route('/chamado', methods=['GET', 'POST'])
 def chamado():
@@ -182,38 +186,39 @@ def confirmar_abertura_chamado():
 @app.route('/ver-chamado')
 def ver_chamado():
     lista_chamados = Chamado.query.all()
-    nome_usuario = session.get('usuario_nome', 'Usuário')
-    return render_template('verChamado.html', chamados=lista_chamados, nome_usuario=nome_usuario)
+    user = {
+        'name': session.get('usuario_nome', 'Usuário')
+    }
+    return render_template('verChamado.html', chamados=lista_chamados, user=user)
 
 @app.route('/ger_usuarios')
 def ger_usuarios():
     lista_usuarios = Usuario.query.all()
-    nome_usuario = session.get('usuario_nome', 'Usuário')
-    return render_template('ger_usuarios.html', usuarios=lista_usuarios, nome_usuario=nome_usuario)
+    form_criar = CriarUsuarioForm()
+    user = {
+        'name': session.get('usuario_nome', 'Usuário')
+    }
+    return render_template('ger_usuarios.html', usuarios=lista_usuarios, user=user, form_criar=form_criar)
 
 @app.route('/criar_usuario', methods=['POST'])
 def criar_usuario():
-    nome = request.form.get('nome')
-    email = request.form.get('email')
-    telefone = request.form.get('telefone')
-    setor = request.form.get('setor')
-    cargo = request.form.get('cargo')
-    senha = request.form.get('senha')
-
-    if not all([nome, email, telefone, setor, cargo, senha]):
-        return jsonify({"mensagem": "Dados inválidos"}), 400
-
-    novo_usuario = Usuario(
-        nome=nome,
-        email=email,
-        telefone=telefone,
-        setor=setor,
-        cargo=cargo,
-        senha=senha
-    )
-    db.session.add(novo_usuario)
-    db.session.commit()
-    return jsonify({"mensagem": "Usuário criado com sucesso!"}), 201
+    form = CriarUsuarioForm()
+    if form.validate_on_submit():
+        novo_usuario = Usuario(
+            nome=form.nome.data,
+            email=form.email.data,
+            telefone=form.telefone.data,
+            setor=form.setor.data,
+            cargo=form.cargo.data,
+            senha=form.senha.data # Lembre-se de hashear a senha em produção!
+        )
+        db.session.add(novo_usuario)
+        db.session.commit()
+        return jsonify({"mensagem": "Usuário criado com sucesso!"}), 201
+    
+    # Coleta os erros de validação para retornar no JSON
+    erros = {campo: erro[0] for campo, erro in form.errors.items()}
+    return jsonify({"mensagem": "Dados inválidos", "erros": erros}), 400
 
 @app.route('/editar_usuario/<int:usuario_id>', methods=['POST'])
 def editar_usuario(usuario_id):
@@ -245,8 +250,10 @@ def editar_usuario(usuario_id):
 @app.route('/triagem')
 def triagem():
     lista_chamados = Chamado.query.all()
-    nome_usuario = session.get('usuario_nome', 'Usuário')
-    return render_template('triagem.html', chamados=lista_chamados, nome_usuario=nome_usuario)
+    user = {
+        'name': session.get('usuario_nome', 'Usuário')
+    }
+    return render_template('triagem.html', chamados=lista_chamados, user=user)
 
 @app.route('/excluir_usuario/<int:usuario_id>', methods=['POST'])
 def excluir_usuario(usuario_id):
@@ -286,9 +293,5 @@ def meus_chamados():
 
 if __name__ == '__main__':
     with app.app_context():
-        try:
-            db.create_all()
-            print("Database tables created successfully (or already exist).")
-        except Exception as e:
-            print(f"\nCRITICAL ERROR: Failed to connect to or initialize the database. Details: {e}\n")
+        db.create_all()
     app.run(debug=True)
