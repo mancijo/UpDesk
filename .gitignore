@@ -6,3 +6,20 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+# Visual Studio / .NET
+.vs/
+[Bb]in/
+[Oo]bj/
+
+# Build outputs
+*.apk
+*.aab
+
+# Editor temporary and lock files
+~$*
+~WRL*.tmp
+*.asta.lock
+
+# Files uploaded while running the app
+UpDesk-web/uploads/
