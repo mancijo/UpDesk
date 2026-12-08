@@ -3,3 +3,6 @@ __pycache__/
 .vscode/
 .venv/
 *.code-workspace
+.env
+.env.*
+!.env.example
